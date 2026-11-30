@@ -1,0 +1,227 @@
+\documentclass{beamer}
+\usepackage[utf8]{inputenc}
+\usetheme{AMU}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox to .88\paperwidth{%
+    \hspace*{1em}{\color{AMU_dk2}\footnotesize\insertshorttitle}%
+    \hfil%
+    {\color{AMU_dk2}\footnotesize\insertframenumber{} / \inserttotalframenumber}%
+  }%
+  \vskip1ex%
+}
+\title[Stochastic Models and Simulation]{Stochastic Models and Simulation}
+\subtitle{Lecture 6: can the queue model support a staffing decision?}
+\author{Sebastian M\"uller}
+\date{2026/27}
+
+\begin{document}
+
+\begin{frame}
+  \renewcommand{\AMUtitlebar}{%
+    \noindent\colorbox{AMU_dk2}{\rule{0pt}{1.2ex}\hspace{\dimexpr0.36\linewidth-2\fboxsep\relax}}%
+    \colorbox{AMU_lt2}{\rule{0pt}{1.2ex}\hspace{\dimexpr0.28\linewidth-2\fboxsep\relax}}%
+    \colorbox{AMU_acc6}{\rule{0pt}{1.2ex}\hspace{\dimexpr0.36\linewidth-2\fboxsep\relax}}%
+  }
+  \titlepage
+\end{frame}
+
+\begin{frame}{The answer in one slide}
+  \small
+  \begin{block}{Keep the roster. Pilot one more agent, 09:00--11:00.}
+    About 22 fewer abandoned calls a day, plausibly 19 to 26.
+  \end{block}
+
+  \vspace{0.2em}
+  \begin{itemize}
+    \setlength{\itemsep}{0.35em}
+    \item \textbf{Where to add:} the morning peak gives the most per
+      agent-hour under every assumption we tested.
+    \item \textbf{Cutting staff:} each agent-hour saved costs 6 to 13
+      abandoned callers, in every period.
+    \item \textbf{What the data cannot settle:} the optimal roster. That
+      needs a service target or a cost per agent-hour from the bank,
+      and the log never recorded who was on duty.
+    \item \textbf{How we know:} a queue model fitted on early November,
+      chosen on later November and tested on December, which it had not
+      seen.
+  \end{itemize}
+
+  \vspace{0.2em}
+  \footnotesize Sunday--Thursday, AnonymousBank call log, Nov.--Dec.\ 1999.
+\end{frame}
+
+\begin{frame}{Can we trust the model?}
+  \small
+  The model sends each recorded caller through a simulated queue.
+  Agents per half-hour are estimated from moments when callers waited,
+  because then every agent on duty was busy.
+
+  \vspace{0.4em}
+  \centering
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Served within a minute & Role & Recorded & Model\\
+    \midrule
+    1--14 November & fit the inputs & 63.0\% & 51.9\%\\
+    15--30 November & choose the model & 55.5\% & 57.0\%\\
+    December & final check & 53.3\% & 52.7\%\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \raggedright
+  Two caveats:
+  \begin{itemize}
+    \item The December match is partly luck. Calls ran 10\% longer than
+      in early November. With the real call lengths the model is
+      5.8 points too low.
+    \item Whether idle agents sat ready is unknown. Counting them fits
+      early November and is 11 points too high in December.
+  \end{itemize}
+
+  \vspace{0.3em}
+  \textbf{Verdict:} good enough to rank options and size their effects,
+  not to promise a service level.
+\end{frame}
+
+\begin{frame}{One more agent: how much, and how sure?}
+  \small
+  One extra general agent in one period, every Sunday--Thursday.
+
+  \vspace{0.4em}
+  \centering
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & Agent- & \multicolumn{2}{c}{Abandoned calls avoided per day} & Per\\
+    \cmidrule(lr){3-4}
+    Period & hours & Estimate & \multicolumn{1}{c}{Plausible range} & agent-hour\\
+    \midrule
+    09:00--11:00 & 2 & 22 & \multicolumn{1}{c}{19--26} & 10.9\\
+    11:00--17:00 & 6 & 52 & \multicolumn{1}{c}{39--64} & 8.6\\
+    17:00--23:00 & 6 & 34 & \multicolumn{1}{c}{23--45} & 5.7\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \raggedright
+  Three sources of uncertainty, for the morning peak:
+  \begin{itemize}
+    \item \textbf{Simulation noise:} $\pm 1$ call. Negligible.
+    \item \textbf{Only ten training days:} 19 to 26. The largest.
+    \item \textbf{Unknown roster, longer calls:} 19 to 23 across four
+      versions of the model.
+  \end{itemize}
+
+  \vspace{0.3em}
+  The ranking survives all three: the morning peak comes first in 99\%
+  of the re-estimates and in all four versions.
+\end{frame}
+
+\begin{frame}{What is optimal depends on what the bank wants}
+  \small
+  \centering
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Extra agent-hours a day}\\
+    \cmidrule(l){2-3}
+    The bank's goal & Chosen model & Four models\\
+    \midrule
+    Target: 75\% within 1 min, every period & $+27$ & $+18$ to $+40$\\
+    Cost--benefit: lost caller $= \tfrac15$ agent-hour & $+25$ & $+10$ to $+27$\\
+    Cost--benefit: lost caller $= \tfrac1{10}$ agent-hour & $+1$ & $-15$ to $+1$\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.3em}
+  \raggedright
+  \begin{itemize}
+    \setlength{\itemsep}{0.2em}
+    \item \textbf{Target}: a requirement, met whatever it costs.
+    \item \textbf{Cost--benefit}: add an agent-hour while the calls it
+      saves are worth its cost. At \euro{}30 an hour and \euro{}6 a lost
+      caller, it must save 5.
+    \item $+1$ means one more agent 09:00--11:00 ($+2$ h) and one fewer
+      07:00--08:00 ($-1$ h).
+    \item Chosen model: passed the December check. Four models: $\pm$
+      spare agents, $\pm$ longer calls.
+  \end{itemize}
+
+  \vspace{0.2em}
+  \textbf{Next:} record who is on duty, pilot 09:00--11:00 against the
+  forecast of 22 calls a day, and choose the goal.
+
+\end{frame}
+
+\begin{frame}{Your project: hire a second dentist?}
+  \small
+  A walk-in dental clinic with three rooms and one dentist. An assistant
+  prepares each patient in a room, the patient waits in the chair for
+  the dentist, and the room is cleaned afterwards. Some patients leave
+  the waiting room; some are flagged urgent.
+
+  \vspace{0.3em}
+  \centering
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    The manager's figures & \\
+    \midrule
+    One more dentist & \euro{}480 per clinic day\\
+    Margin per treated patient & \euro{}80\\
+    Demand claim & 20\% more patients if the mean\\
+    & waiting-room time stays at or below 5 min\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \raggedright
+  \textbf{Data:} 40 clinic days, 1,373 patients, the time of each stage.
+  See \texttt{data/dentist\_clinic\_guide.md}.
+
+  \vspace{0.4em}
+  \textbf{Question:} one, two or three dentists? How sure are you, and
+  what does the answer depend on?
+\end{frame}
+
+\begin{frame}{Work through it as we did for the bank}
+  \small
+  \centering
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Step & Bank & Clinic\\
+    \midrule
+    Fit every input & 1--14 November & Weeks 1--4\\
+    Compare model choices & 15--30 November & Weeks 5--6\\
+    Final check & December & Weeks 7--8\\
+    The lever & Agents per period & Dentists, rooms fixed\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \raggedright
+  \begin{itemize}
+    \setlength{\itemsep}{0.3em}
+    \item Explore first: when patients arrive, who goes first, and what
+      keeps a room busy after the patient has left.
+    \item Model rooms and dentists as two separate resources. A model
+      without the dentist cannot answer the question.
+    \item Compare options on the same simulated days. Report simulation,
+      estimation and model uncertainty.
+  \end{itemize}
+
+  \vspace{0.3em}
+  \textbf{Deliver:} the notebook, running top to bottom, and at most
+  five slides for the manager.\\
+  Start from \texttt{notebooks/project\_dentist\_clinic.ipynb}.
+\end{frame}
+
+\end{document}
